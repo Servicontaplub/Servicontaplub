@@ -7,7 +7,7 @@
 </head>
 <body>
 <title>Servicontaplub</title>
-<meta name="build" content="2026-12-01a">
+<meta name="build" content="2026-12-01b">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -400,6 +400,19 @@ header .mark{box-shadow:0 0 0 2px rgba(226,190,106,.55)}
 .card-cta a{background:var(--petrol);color:#fff;padding:9px 14px;border-radius:999px;font-weight:600;text-decoration:none;font-size:.9rem}
 .card-cta a.alt{background:transparent;color:var(--petrol);border:1.5px solid var(--petrol)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card-cta a{color:#141B3A}:root:not([data-theme="light"]) .card-cta a.alt{color:var(--petrol)}}
+
+.venc-sec{padding:56px 0}
+.venc-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+@media (max-width:900px){.venc-layout{grid-template-columns:1fr}}
+.venc-table{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.vt-title{font-family:var(--font-display);font-weight:700;font-size:1.15rem;margin-bottom:8px}
+.vt-row{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.vt-row:last-child{border-bottom:0}
+.vt-row b{font-family:var(--font-mono);font-weight:600}
+.vt-row span{font-weight:600}
+.vt-row.me{background:var(--petrol-soft);border-radius:8px;padding-inline:10px}
+.vt-row.past{opacity:.5}
+@media (min-width:1000px){.news{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -416,6 +429,7 @@ header .mark{box-shadow:0 0 0 2px rgba(226,190,106,.55)}
     </a>
     <nav class="navlinks" aria-label="Principal">
       <a href="#actualidad">Actualidad</a>
+      <a href="#vencimientos">Vencimientos</a>
       <a href="#casos">Casos</a>
       <a href="#gratificacion">Gratificación</a>
       <a href="#cts">CTS</a>
@@ -488,10 +502,20 @@ header .mark{box-shadow:0 0 0 2px rgba(226,190,106,.55)}
         <h2>Lo que pasó en SUNAT y cómo te afecta</h2>
         <p class="lead">Novedades tributarias y contables explicadas en simple. <span class="updated" id="updated">Actualizado: 16 oct 2026</span></p>
       </div>
-      <div class="news-layout">
-        <aside class="venc" id="vencimientos" aria-labelledby="vencTitle">
-          <p class="eyebrow">Vencimientos SUNAT 2026</p>
-          <h3 id="vencTitle">¿Cuándo declaras este mes?</h3>
+      <div class="news" id="newsList"></div>
+    </div>
+  </section>
+
+  <section id="vencimientos" class="venc-sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Vencimientos SUNAT 2026</p>
+        <h2>¿Cuándo declaras este mes?</h2>
+        <p class="lead">Elige el último dígito de tu RUC y mira cuántos días te quedan. También tienes el cronograma completo del periodo.</p>
+      </div>
+      <div class="venc-layout">
+        <aside class="venc" aria-labelledby="vencTitle">
+          <h3 id="vencTitle">Busca tu fecha</h3>
           <div class="field">
             <label for="rucDigit">Último dígito de tu RUC</label>
             <select id="rucDigit">
@@ -506,7 +530,10 @@ header .mark{box-shadow:0 0 0 2px rgba(226,190,106,.55)}
           <p class="note">Según el cronograma oficial de obligaciones mensuales 2026 de SUNAT.</p>
           <a class="btn btn-wa" id="vencAsk" href="https://wa.me/51937744240" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Que declaren por mí</a>
         </aside>
-        <div class="news" id="newsList"></div>
+        <div class="venc-table">
+          <p class="vt-title" id="vtTitle">Cronograma del periodo</p>
+          <div id="vtRows"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1053,8 +1080,26 @@ header .mark{box-shadow:0 0 0 2px rgba(226,190,106,.55)}
     var lbl = sel.value === "B" ? "buen contribuyente" : "RUC terminado en " + sel.value;
     document.getElementById("vencAsk").href = WA + encodeURIComponent("Hola Servicontaplub, mi " + lbl + " vence el " + dt.textContent + ". ¿Me pueden ayudar a declarar?");
   }
-  sel.addEventListener("change", function(){ try { localStorage.setItem("rucDigit", sel.value); } catch(e){} renderVenc(); });
-  renderVenc();
+  var GL = ["RUC terminado en 0","RUC terminado en 1","RUC terminado en 2 y 3","RUC terminado en 4 y 5","RUC terminado en 6 y 7","RUC terminado en 8 y 9","Buenos contribuyentes"];
+  function renderTable(){
+    var box = document.getElementById("vtRows"); if (!box) return;
+    var pi = -1;
+    for (var i = 0; i < C.length; i++){ if (d(C[i][6]) >= hoy){ pi = i; break; } }
+    if (pi < 0){ document.getElementById("vtTitle").textContent = "Cronograma 2027: aún no publicado"; box.textContent = ""; return; }
+    document.getElementById("vtTitle").textContent = "Periodo " + MES[pi] + " 2026 · PDT 621 y PLAME";
+    box.textContent = "";
+    var mine = col(sel.value);
+    C[pi].forEach(function(x, k){
+      var dt = d(x), row = document.createElement("div");
+      row.className = "vt-row" + (k === mine ? " me" : "") + (dt < hoy ? " past" : "");
+      var a = document.createElement("span"); a.textContent = GL[k];
+      var b = document.createElement("b"); b.textContent = DIAS[dt.getDay()] + " " + dt.getDate() + "/" + (dt.getMonth()+1);
+      row.append(a, b); box.appendChild(row);
+    });
+  }
+  var DIAS = ["dom","lun","mar","mié","jue","vie","sáb"];
+  sel.addEventListener("change", function(){ try { localStorage.setItem("rucDigit", sel.value); } catch(e){} renderVenc(); renderTable(); });
+  renderVenc(); renderTable();
 
   // Barra de alerta: vencimiento de hoy o próximos días; si no, la última novedad
   var groups = ["0","1","2 y 3","4 y 5","6 y 7","8 y 9","buenos contribuyentes"];
