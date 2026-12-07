@@ -928,7 +928,7 @@ header .mark{box-shadow:0 0 0 2px rgba(226,190,106,.55)}
 </script>
 <script type="application/json" id="noticias-data">
 {
- "actualizado": "2026-12-06",
+ "actualizado": "2026-12-07",
  "noticias": [
   {
    "fecha": "2026-12-03",
@@ -938,6 +938,21 @@ header .mark{box-shadow:0 0 0 2px rgba(226,190,106,.55)}
    "afecta": "Empresas: SUNAT sigue reforzando su control; mantén al día tus declaraciones, tus comprobantes y tu buzón SOL antes del cierre del año.",
    "fuente": "Infobae",
    "url": "https://www.infobae.com/peru/2026/12/03/sunat-recauda-s18398-millones-en-noviembre-pero-los-ingresos-internos-vuelven-a-terreno-negativo/"
+  },
+  {
+   "fecha": "2026-12-01",
+   "etiqueta": "Laboral",
+   "titulo": "Gratificación: errores de cálculo que pueden terminar en multa de SUNAFIL",
+   "resumen": "El pago vence el 15 de diciembre de 2026. No pagarla completa y a tiempo es una infracción grave; en empresas no MYPE la multa puede llegar a S/ 143,660 (26.12 UIT). Errores comunes: incluir conceptos no remunerativos, no promediar los variables (se suman y se dividen entre 6) y contar mal los meses.",
+   "afecta": "Empleadores: usa la remuneración al 30/11, cuenta solo meses calendario completos (vacaciones y licencias con goce suman) y paga también la bonificación de 9% (6.75% con EPS); desde el 16/12 corren intereses laborales.",
+   "fuente": "El Peruano",
+   "url": "https://elperuano.pe/noticia/310108-suplemento-juridica-empresas-deben-prevenir-multas-por-errores-en-el-calculo-y-pago-de-gratificaciones",
+   "links": [
+    {
+     "t": "🧮 Calcula tu gratificación",
+     "u": "#gratificacion"
+    }
+   ]
   },
   {
    "fecha": "2026-11-30",
@@ -984,15 +999,6 @@ header .mark{box-shadow:0 0 0 2px rgba(226,190,106,.55)}
    "afecta": "Microempresas con ventas de hasta 150 UIT, de 2 a 10 trabajadores, RUC activo y habido y planilla de agosto presentada hasta el 30/09/2026: cuando el MTPE publique la lista, registra en SUNAT Operaciones en Línea (opción CCI Único) el CCI de una cuenta en soles de la empresa, que no sea de detracciones ni de CTS, dentro de 5 días hábiles.",
    "fuente": "El Peruano (texto oficial)",
    "url": "https://busquedas.elperuano.pe/dispositivo/NL/2575821-1"
-  },
-  {
-   "fecha": "2026-07-23",
-   "etiqueta": "Vencimientos",
-   "titulo": "La gratificación de diciembre se paga hasta el martes 15 de diciembre de 2026",
-   "resumen": "Según la Ley 27735, corresponde una remuneración completa a quien trabajó todo el semestre de julio a diciembre, o la parte proporcional. Se suma una bonificación de 9% si el trabajador está en EsSalud (6.75% si tiene EPS).",
-   "afecta": "Empleadores: en la pequeña empresa del REMYPE es media remuneración y en la microempresa no corresponde; separa el monto desde ahora.",
-   "fuente": "Bloomberg Línea",
-   "url": "https://www.bloomberglinea.com/latinoamerica/peru/gratificacion-y-aguinaldo-2026-hasta-cuando-se-pagan-y-de-cuanto-es-el-monto/"
   }
  ]
 }
@@ -1036,7 +1042,7 @@ header .mark{box-shadow:0 0 0 2px rgba(226,190,106,.55)}
     var parts = [top, h, p];
     if (n.links && n.links.length){
       var cta = document.createElement("div"); cta.className = "card-cta";
-      n.links.forEach(function(l, i){ var a = document.createElement("a"); a.href = l.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.t; if (i) a.className = "alt"; cta.appendChild(a); });
+      n.links.forEach(function(l, i){ var a = document.createElement("a"); a.href = l.u; if (l.u.charAt(0) !== "#") { a.target = "_blank"; a.rel = "noopener"; } a.textContent = l.t; if (i) a.className = "alt"; cta.appendChild(a); });
       parts.push(cta);
     }
     parts.push(af, ft);
